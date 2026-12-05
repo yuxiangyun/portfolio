@@ -1,148 +1,153 @@
-/* eslint-disable @next/next/no-img-element */
 import BlurFade from "@/components/magicui/blur-fade";
-import BlurFadeText from "@/components/magicui/blur-fade-text";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DATA } from "@/data/resume";
+import { allPosts } from "content-collections";
+import { ArrowDown, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
-import Markdown from "react-markdown";
-import ContactSection from "@/components/section/contact-section";
-import HackathonsSection from "@/components/section/hackathons-section";
-import ProjectsSection from "@/components/section/projects-section";
-import WorkSection from "@/components/section/work-section";
-import { ArrowUpRight } from "lucide-react";
 
-const BLUR_FADE_DELAY = 0.04;
+const recentPosts = [...allPosts]
+  .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+  .slice(0, 4);
 
 export default function Page() {
   return (
-    <main className="min-h-dvh flex flex-col gap-14 relative">
-      <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
-          <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">
-            <div className="gap-2 flex flex-col order-2 md:order-1">
-              <BlurFadeText
-                delay={BLUR_FADE_DELAY}
-                className="text-3xl font-semibold tracking-tighter sm:text-4xl lg:text-5xl"
-                yOffset={8}
-                text={`Hi, I'm ${DATA.name.split(" ")[0]}`}
-              />
-              <BlurFadeText
-                className="text-muted-foreground max-w-[600px] md:text-lg lg:text-xl"
-                delay={BLUR_FADE_DELAY}
-                text={DATA.description}
-              />
+    <main className="flex min-h-dvh flex-col gap-16">
+      <section id="hero" className="pt-4 sm:pt-10">
+        <BlurFade delay={0.04}>
+          <p className="mb-4 text-sm font-medium text-muted-foreground">软件工程 · 本科</p>
+          <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            你好，我是{DATA.name}。
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
+            {DATA.description}
+          </p>
+          <Link
+            href="/blog"
+            className="mt-8 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            阅读文章 <ArrowDown className="size-4" aria-hidden="true" />
+          </Link>
+        </BlurFade>
+      </section>
+
+      <section id="about" className="space-y-4">
+        <BlurFade delay={0.08}>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">关于我</h2>
+          <p className="max-w-2xl text-pretty leading-7 text-muted-foreground">
+            {DATA.summary}
+          </p>
+        </BlurFade>
+      </section>
+
+      <section id="education" className="space-y-4">
+        <BlurFade delay={0.1}>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">教育经历</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-xl border border-border bg-card/60 p-4">
+            <div>
+              <h3 className="font-medium text-foreground">{DATA.education.school}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{DATA.education.degree}</p>
             </div>
-            <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
-              <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
-                <AvatarFallback>{DATA.initials}</AvatarFallback>
-              </Avatar>
-            </BlurFade>
+            <p className="text-sm tabular-nums text-muted-foreground">
+              {DATA.education.start} — {DATA.education.end}
+            </p>
           </div>
-        </div>
+        </BlurFade>
       </section>
-      <section id="about">
-        <div className="flex min-h-0 flex-col gap-y-4">
-          <BlurFade delay={BLUR_FADE_DELAY * 3}>
-            <h2 className="text-xl font-bold">About</h2>
-          </BlurFade>
-          <BlurFade delay={BLUR_FADE_DELAY * 4}>
-            <div className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-              <Markdown>
-                {DATA.summary}
-              </Markdown>
-            </div>
-          </BlurFade>
-        </div>
-      </section>
-      <section id="work">
-        <div className="flex min-h-0 flex-col gap-y-6">
-          <BlurFade delay={BLUR_FADE_DELAY * 5}>
-            <h2 className="text-xl font-bold">Work Experience</h2>
-          </BlurFade>
-          <BlurFade delay={BLUR_FADE_DELAY * 6}>
-            <WorkSection />
-          </BlurFade>
-        </div>
-      </section>
-      <section id="education">
-        <div className="flex min-h-0 flex-col gap-y-6">
-          <BlurFade delay={BLUR_FADE_DELAY * 7}>
-            <h2 className="text-xl font-bold">Education</h2>
-          </BlurFade>
-          <div className="flex flex-col gap-8">
-            {DATA.education.map((education, index) => (
-              <BlurFade
-                key={education.school}
-                delay={BLUR_FADE_DELAY * 8 + index * 0.05}
-              >
-                <Link
-                  href={education.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-x-3 justify-between group"
-                >
-                  <div className="flex items-center gap-x-3 flex-1 min-w-0">
-                    {education.logoUrl ? (
-                      <img
-                        src={education.logoUrl}
-                        alt={education.school}
-                        className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border overflow-hidden object-contain flex-none"
-                      />
-                    ) : (
-                      <div className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border bg-muted flex-none" />
-                    )}
-                    <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <div className="font-semibold leading-none flex items-center gap-2">
-                        {education.school}
-                        <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden />
-                      </div>
-                      <div className="font-sans text-sm text-muted-foreground">
-                        {education.degree}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground text-right flex-none">
-                    <span>
-                      {education.start} - {education.end}
-                    </span>
-                  </div>
-                </Link>
-              </BlurFade>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section id="skills">
-        <div className="flex min-h-0 flex-col gap-y-4">
-          <BlurFade delay={BLUR_FADE_DELAY * 9}>
-            <h2 className="text-xl font-bold">Skills</h2>
-          </BlurFade>
-          <div className="flex flex-wrap gap-2">
-            {DATA.skills.map((skill, id) => (
-              <BlurFade key={skill.name} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
-                <div className="border bg-background border-border ring-2 ring-border/20 rounded-xl h-8 w-fit px-4 flex items-center gap-2">
-                  {skill.icon && <skill.icon className="size-4 rounded overflow-hidden object-contain" />}
-                  <span className="text-foreground text-sm font-medium">{skill.name}</span>
+
+      <section id="projects" className="space-y-5">
+        <BlurFade delay={0.14}>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">项目经历</h2>
+          <div className="space-y-4">
+            {DATA.projects.map((project) => (
+              <article key={project.title} className="rounded-xl border border-border bg-card/60 p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-semibold text-foreground">{project.title}</h3>
+                  <span className="text-sm text-muted-foreground">{project.period}</span>
                 </div>
-              </BlurFade>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{project.summary}</p>
+                <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${project.title} 技术栈`}>
+                  {project.technologies.map((technology) => (
+                    <li key={technology} className="rounded-full bg-muted px-2.5 py-1 text-xs text-foreground">
+                      {technology}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+                  {project.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                    >
+                      {link.label}<ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </article>
             ))}
           </div>
-        </div>
-      </section>
-      <section id="projects">
-        <BlurFade delay={BLUR_FADE_DELAY * 11}>
-          <ProjectsSection />
         </BlurFade>
       </section>
-      <section id="hackathons">
-        <BlurFade delay={BLUR_FADE_DELAY * 13}>
-          <HackathonsSection />
+
+      <section id="interests" className="space-y-4">
+        <BlurFade delay={0.12}>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">技术栈</h2>
+          <ul className="flex flex-wrap gap-2">
+            {DATA.skills.map((skill) => (
+              <li
+                key={skill}
+                className="rounded-full border border-border bg-card px-3 py-1.5 text-sm text-foreground"
+              >
+                {skill}
+              </li>
+            ))}
+          </ul>
         </BlurFade>
       </section>
-      <section id="contact">
-        <BlurFade delay={BLUR_FADE_DELAY * 16}>
-          <ContactSection />
+
+      <section id="contact" className="space-y-4">
+        <BlurFade delay={0.18}>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">联系我</h2>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+            <a className="inline-flex items-center gap-2 hover:text-foreground" href={`mailto:${DATA.email}`}>
+              <Mail className="size-4" aria-hidden="true" />{DATA.email}
+            </a>
+            <a className="inline-flex items-center gap-2 hover:text-foreground" href={`tel:${DATA.phone}`}>
+              <Phone className="size-4" aria-hidden="true" />{DATA.phone}
+            </a>
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="size-4" aria-hidden="true" />{DATA.location}
+            </span>
+          </div>
+        </BlurFade>
+      </section>
+
+      <section id="recent-posts" className="space-y-5">
+        <BlurFade delay={0.16}>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">最近写的</h2>
+            <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground">
+              全部文章 <ArrowUpRight className="ml-1 inline size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-2 divide-y divide-border">
+            {recentPosts.map((post) => {
+              const slug = post._meta.path.replace(/\.mdx$/, "");
+              return (
+                <Link
+                  key={slug}
+                  href={`/blog/${slug}`}
+                  className="group flex items-center justify-between gap-4 py-4"
+                >
+                  <span className="font-medium text-foreground transition-colors group-hover:text-primary">
+                    {post.title}
+                  </span>
+                  <time className="shrink-0 text-sm text-muted-foreground">{post.publishedAt}</time>
+                </Link>
+              );
+            })}
+          </div>
         </BlurFade>
       </section>
     </main>

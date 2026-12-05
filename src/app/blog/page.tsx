@@ -6,20 +6,20 @@ import { paginate, normalizePage } from "@/lib/pagination";
 import { ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "Thoughts on software development, life, and more.",
+  title: "文章",
+  description: "关于学习、开发与生活的记录。",
   openGraph: {
-    title: "Blog",
-    description: "Thoughts on software development, life, and more.",
+    title: "文章",
+    description: "关于学习、开发与生活的记录。",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog",
-    description: "Thoughts on software development, life, and more.",
+    title: "文章",
+    description: "关于学习、开发与生活的记录。",
   },
 };
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 8;
 const BLUR_FADE_DELAY = 0.04;
 
 export default async function BlogPage({
@@ -28,15 +28,9 @@ export default async function BlogPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { page: pageParam } = await searchParams;
-
-  const posts = allPosts;
-  const sortedPosts = [...posts].sort((a, b) => {
-    if (new Date(a.publishedAt) > new Date(b.publishedAt)) {
-      return -1;
-    }
-    return 1;
-  });
-
+  const sortedPosts = [...allPosts].sort(
+    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+  );
   const totalPages = Math.ceil(sortedPosts.length / PAGE_SIZE);
   const currentPage = normalizePage(pageParam, totalPages);
   const { items: paginatedPosts, pagination } = paginate(sortedPosts, {
@@ -47,10 +41,10 @@ export default async function BlogPage({
   return (
     <section id="blog">
       <BlurFade delay={BLUR_FADE_DELAY}>
-        <h1 className="text-2xl font-semibold tracking-tight mb-2">Blog <span className="ml-1 bg-card border border-border rounded-md px-2 py-1 text-muted-foreground text-sm">{sortedPosts.length} posts</span></h1>
-        <p className="text-sm text-muted-foreground mb-8">
-          My thoughts on software development, life, and more.
-        </p>
+        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
+          文章 <span className="ml-1 rounded-md border border-border bg-card px-2 py-1 text-sm text-muted-foreground">{sortedPosts.length} 篇</span>
+        </h1>
+        <p className="mb-8 text-sm text-muted-foreground">关于学习、开发与生活的记录。</p>
       </BlurFade>
 
       {paginatedPosts.length > 0 ? (
@@ -63,25 +57,26 @@ export default async function BlogPage({
                 return (
                   <BlurFade delay={BLUR_FADE_DELAY * 3 + id * 0.05} key={slug}>
                     <Link
-                      className="flex items-start gap-x-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="group flex cursor-pointer items-start gap-x-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       href={`/blog/${slug}`}
                     >
-                      <span className="text-xs font-mono tabular-nums font-medium mt-[5px]">
+                      <span className="mt-[5px] font-mono text-xs font-medium tabular-nums text-muted-foreground">
                         {String(indexNumber).padStart(2, "0")}.
                       </span>
-                      <div className="flex flex-col gap-y-2 flex-1">
-                        <p className="tracking-tight text-lg font-medium">
-                          <span className="group-hover:text-foreground transition-colors">
-                            {post.title}
-                            <ChevronRight
-                              className="ml-1 inline-block size-4 stroke-3 text-muted-foreground opacity-0 -translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
-                              aria-hidden
-                            />
-                          </span>
+                      <div className="flex flex-1 flex-col gap-y-1.5">
+                        <p className="text-lg font-medium tracking-tight text-foreground transition-colors group-hover:text-primary">
+                          {post.title}
+                          <ChevronRight className="ml-1 inline-block size-4 text-muted-foreground opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100" aria-hidden />
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          {post.publishedAt}
-                        </p>
+                        <time className="text-xs text-muted-foreground">{post.publishedAt}</time>
+                        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{post.summary}</p>
+                        {post.tags && post.tags.length > 0 && (
+                          <ul className="flex flex-wrap gap-1.5 pt-1" aria-label="文章标签">
+                            {post.tags.map((tag) => (
+                              <li key={tag} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{tag}</li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     </Link>
                   </BlurFade>
@@ -90,37 +85,20 @@ export default async function BlogPage({
             </div>
           </BlurFade>
 
-          {/* Pagination Controls */}
           {pagination.totalPages > 1 && (
             <BlurFade delay={BLUR_FADE_DELAY * 4}>
-              <div className="flex gap-3 flex-row items-center justify-between mt-8">
-                <div className="text-sm text-muted-foreground">
-                  Page {pagination.page} of {pagination.totalPages}
-                </div>
-                <div className="flex gap-2 sm:justify-end">
+              <div className="mt-8 flex flex-row items-center justify-between gap-3">
+                <div className="text-sm text-muted-foreground">第 {pagination.page} / {pagination.totalPages} 页</div>
+                <div className="flex gap-2">
                   {pagination.hasPreviousPage ? (
-                    <Link
-                      href={`/blog?page=${pagination.page - 1}`}
-                      className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      Previous
-                    </Link>
+                    <Link href={`/blog?page=${pagination.page - 1}`} className="rounded-lg border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-accent/50">上一页</Link>
                   ) : (
-                    <span className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg opacity-50 cursor-not-allowed">
-                      Previous
-                    </span>
+                    <span className="cursor-not-allowed rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground opacity-50">上一页</span>
                   )}
                   {pagination.hasNextPage ? (
-                    <Link
-                      href={`/blog?page=${pagination.page + 1}`}
-                      className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      Next
-                    </Link>
+                    <Link href={`/blog?page=${pagination.page + 1}`} className="rounded-lg border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-accent/50">下一页</Link>
                   ) : (
-                    <span className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg opacity-50 cursor-not-allowed">
-                      Next
-                    </span>
+                    <span className="cursor-not-allowed rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground opacity-50">下一页</span>
                   )}
                 </div>
               </div>
@@ -129,10 +107,8 @@ export default async function BlogPage({
         </>
       ) : (
         <BlurFade delay={BLUR_FADE_DELAY * 2}>
-          <div className="flex flex-col items-center justify-center py-12 px-4 border border-border rounded-xl">
-            <p className="text-muted-foreground text-center">
-              No blog posts yet. Check back soon!
-            </p>
+          <div className="flex flex-col items-center justify-center rounded-xl border border-border px-4 py-12">
+            <p className="text-center text-muted-foreground">还没有文章。</p>
           </div>
         </BlurFade>
       )}

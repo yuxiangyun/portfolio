@@ -1,47 +1,38 @@
-<div align="center">
-<img alt="Portfolio" src="https://github.com/dillionverma/portfolio/assets/16860528/57ffca81-3f0a-4425-b31d-094f61725455" width="90%">
-</div>
+# 喻祥云 · 个人网站
 
-# Portfolio [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdillionverma%2Fportfolio)
+基于 Next.js、React、TypeScript 和 Tailwind CSS。文章以 MDX 保存在 `content/`，个人简介与项目资料在 `src/data/resume.tsx`。
 
-Built with next.js, [shadcn/ui](https://ui.shadcn.com/), and [magic ui](https://magicui.design/), deployed on Vercel.
+## 本地开发
 
-# Features
+```bash
+pnpm install
+pnpm dev
+```
 
-- Setup only takes a few minutes by editing the [single config file](./src/data/resume.tsx)
-- Built using Next.js 14, React, Typescript, Shadcn/UI, TailwindCSS, Framer Motion, Magic UI
-- Includes a blog
-- Responsive for different devices
-- Optimized for Next.js and Vercel
+打开 `http://localhost:3000` 预览。
 
-# Getting Started Locally
+## 发布文章
 
-1. Clone this repository to your local machine:
+在 `content/` 新建 `.mdx` 文件，使用以下 frontmatter：
 
-   ```bash
-   git clone https://github.com/dillionverma/portfolio
-   ```
+```md
+---
+title: 文章标题
+publishedAt: "2026-12-05"
+summary: 一句话摘要
+tags:
+  - 随笔
+---
 
-2. Move to the cloned directory
+正文从这里开始。
+```
 
-   ```bash
-   cd portfolio
-   ```
+提交 PR 会运行 ESLint 和 Next.js 生产构建，并由 Vercel 创建预览部署；合并到 `main` 后发布正式站点。
 
-3. Install dependencies:
+## 常用命令
 
-   ```bash
-   pnpm install
-   ```
-
-4. Start the local Server:
-
-   ```bash
-   pnpm dev
-   ```
-
-5. Open the [Config file](./src/data/resume.tsx) and make changes
-
-# License
-
-Licensed under the [MIT license](https://github.com/dillionverma/portfolio/blob/main/LICENSE.md).
+```bash
+pnpm lint
+pnpm build
+pnpm start
+```
